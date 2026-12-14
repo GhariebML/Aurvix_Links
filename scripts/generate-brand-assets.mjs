@@ -132,14 +132,14 @@ await sharp(DARK_BADGE)
   .webp({ quality: 92 })
   .toFile(`${SRC_OUT}/gharieb-badge-dark.webp`);
 
-// 4. Favicons using the official 3D G emblem on Deep Navy (#081B3D) rounded tile
+// 4. Favicons using the official 3D G emblem on a crisp White (#FFFFFF) rounded tile
 async function buildFavicon(size, radius) {
   const tile = Buffer.from(
     `<svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
-      <rect width="${size}" height="${size}" rx="${radius}" fill="${NAVY_DEEP}"/>
+      <rect width="${size}" height="${size}" rx="${radius}" fill="#FFFFFF"/>
     </svg>`,
   );
-  const pad = Math.round(size * 0.8);
+  const pad = Math.round(size * 0.82);
   const mark = await sharp(emblemPng).resize({ width: pad, height: pad, fit: 'inside' }).toBuffer();
   return sharp(tile).composite([{ input: mark, gravity: 'center' }]).png({ compressionLevel: 9 });
 }
@@ -147,8 +147,8 @@ async function buildFavicon(size, radius) {
 await (await buildFavicon(32, 7)).toFile(`${PUBLIC_OUT}/favicon-32.png`);
 await (await buildFavicon(48, 10)).toFile(`${PUBLIC_OUT}/favicon-48.png`);
 
-// Apple Touch Icon using official square Dark Badge
-await sharp(DARK_BADGE).resize(180, 180).png({ compressionLevel: 9 }).toFile(`${PUBLIC_OUT}/apple-touch-icon.png`);
+// Apple Touch Icon using the official 3D G emblem on a crisp White (#FFFFFF) square
+await (await buildFavicon(180, 0)).toFile(`${PUBLIC_OUT}/apple-touch-icon.png`);
 
 // 5. Open Graph Social Preview (1200x630) using the official Dark Corporate Logo banner
 const darkHeroOg = await sharp(DARK_LOGO)
