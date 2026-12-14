@@ -34,6 +34,7 @@ export interface LinkItem {
   label: BilingualText;
   subtitle?: BilingualText;
   description: BilingualText;
+  cta: BilingualText;
   badge?: BilingualText;
   endorsement?: BilingualText;
   meta?: string;
@@ -62,6 +63,11 @@ export const BRAND = {
     en: 'We engineer intelligent digital systems, AI-powered products, and enterprise solutions that help businesses operate smarter.',
     ar: 'نطوّر أنظمة رقمية ذكية ومنتجات مدعومة بالذكاء الاصطناعي وحلولاً مؤسسية تساعد الشركات على العمل بكفاءة ونمو أسرع.',
   },
+  pillars: [
+    { ar: 'ذكاء اصطناعي تطبيقي', en: 'Applied AI' },
+    { ar: 'أنظمة ومنصات مؤسسية', en: 'Enterprise Systems' },
+    { ar: 'أتمتة رقمية ذكية', en: 'Smart Automation' },
+  ],
   meta: {
     title: 'Gharieb | GHARIEB TECHNOLOGIES',
     description:
@@ -113,6 +119,10 @@ export const LINKS: LinkItem[] = [
       en: 'Explore GHARIEB TECHNOLOGIES, our corporate identity, capabilities, products, and digital solutions.',
       ar: 'اكتشف غريب للتقنيات، ومنتجاتنا الرقمية وحلولنا وخدماتنا التقنية.',
     },
+    cta: {
+      en: 'Visit Website',
+      ar: 'زيارة الموقع',
+    },
     url: 'https://www.ghariebtech.com/',
     meta: 'ghariebtech.com',
     icon: 'globe',
@@ -140,6 +150,10 @@ export const LINKS: LinkItem[] = [
       en: 'A Product by GHARIEB TECHNOLOGIES',
       ar: 'أحد منتجات غريب للتقنيات',
     },
+    cta: {
+      en: 'Explore Platform',
+      ar: 'استكشف المنصة',
+    },
     url: 'https://www.aurvix.online/',
     meta: 'aurvix.online',
     logo: aurvixLogo,
@@ -156,6 +170,10 @@ export const LINKS: LinkItem[] = [
       en: 'Explore our AI solutions, software engineering, enterprise automation, digital platforms, and technology services.',
       ar: 'استكشف حلولنا في الذكاء الاصطناعي وتطوير البرمجيات والأتمتة والمنصات الرقمية والأنظمة المؤسسية.',
     },
+    cta: {
+      en: 'View Solutions',
+      ar: 'تصفح الحلول',
+    },
     url: 'https://www.ghariebtech.com/solutions',
     meta: 'ghariebtech.com/solutions',
     icon: 'layers',
@@ -171,6 +189,10 @@ export const LINKS: LinkItem[] = [
     description: {
       en: "Have a project, partnership opportunity, or business inquiry? Let's connect.",
       ar: 'لديك مشروع أو فرصة تعاون؟ تواصل معنا مباشرة.',
+    },
+    cta: {
+      en: 'Start Chat',
+      ar: 'ابدأ المحادثة',
     },
     url: 'https://wa.me/201022487565',
     icon: 'whatsapp',

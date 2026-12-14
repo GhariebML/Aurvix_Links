@@ -4,7 +4,7 @@ import ghariebEmblem from '../assets/brand/gharieb-emblem.webp';
 import ghariebLockupDark from '../assets/brand/gharieb-lockup-dark.webp';
 ---
 
-<header class="hero">
+<header class="hero reveal" style="--delay: 0ms">
   <div class="hero__topbar">
     <div class="hero__brand-pill">
       <img
@@ -30,6 +30,21 @@ import ghariebLockupDark from '../assets/brand/gharieb-lockup-dark.webp';
   </div>
 
   <div class="hero__identity">
+    <div class="hero__architecture" aria-hidden="true">
+      <svg class="hero__rings" viewBox="0 0 600 260" fill="none" focusable="false">
+        <circle cx="300" cy="115" r="98" stroke="url(#ring-grad)" stroke-width="1" stroke-dasharray="3 6"></circle>
+        <circle cx="300" cy="115" r="154" stroke="url(#ring-grad)" stroke-width="0.75" opacity="0.55"></circle>
+        <circle cx="300" cy="115" r="220" stroke="url(#ring-grad)" stroke-width="0.6" opacity="0.28"></circle>
+        <defs>
+          <linearGradient id="ring-grad" x1="300" y1="0" x2="300" y2="260" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.55"></stop>
+            <stop offset="65%" stop-color="#2865B5" stop-opacity="0.2"></stop>
+            <stop offset="100%" stop-color="#081B3D" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
     <div class="hero__logo-stage">
       <img
         class="hero__logo-lockup"
@@ -58,5 +73,17 @@ import ghariebLockupDark from '../assets/brand/gharieb-lockup-dark.webp';
       <span class="t-ar" lang="ar" dir="rtl">{BRAND.intro.ar}</span>
       <span class="t-en" lang="en" dir="ltr">{BRAND.intro.en}</span>
     </p>
+
+    <ul class="hero__pillars" aria-label="Core specialties">
+      {
+        BRAND.pillars.map((pillar) => (
+          <li class="hero__pillar">
+            <span class="hero__pillar-dot" aria-hidden="true"></span>
+            <span class="t-ar" lang="ar" dir="rtl">{pillar.ar}</span>
+            <span class="t-en" lang="en" dir="ltr">{pillar.en}</span>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </header>

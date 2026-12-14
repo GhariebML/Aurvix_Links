@@ -20,6 +20,8 @@ const isWhatsapp = link.variant === 'whatsapp';
   target="_blank"
   rel="noopener noreferrer"
 >
+  <span class="link-card__glow" aria-hidden="true"></span>
+
   {
     link.badge && (
       <div class="link-card__top">
@@ -28,6 +30,13 @@ const isWhatsapp = link.variant === 'whatsapp';
           <span class="t-ar" lang="ar" dir="rtl">{link.badge.ar}</span>
           <span class="t-en" lang="en" dir="ltr">{link.badge.en}</span>
         </span>
+        {
+          link.meta && (
+            <span class="link-card__top-domain" dir="ltr">
+              {link.meta}
+            </span>
+          )
+        }
       </div>
     )
   }
@@ -70,32 +79,38 @@ const isWhatsapp = link.variant === 'whatsapp';
         <span class="t-ar" lang="ar" dir="rtl">{link.description.ar}</span>
         <span class="t-en" lang="en" dir="ltr">{link.description.en}</span>
       </span>
+    </span>
+  </div>
 
-      {
+  <div class:list={['link-card__footer', { 'link-card__footer--flagship': isFlagship }]}>
+    {
+      link.endorsement ? (
+        <span class="link-card__endorsement">
+          <span class="link-card__endorsement-dot" aria-hidden="true"></span>
+          <span>
+            <span class="t-ar" lang="ar" dir="rtl">{link.endorsement.ar}</span>
+            <span class="t-en" lang="en" dir="ltr">{link.endorsement.en}</span>
+          </span>
+        </span>
+      ) : (
         link.meta && (
           <span class:list={['link-card__meta', { 'link-card__meta--whatsapp': isWhatsapp }]} dir="ltr">
             {link.meta}
           </span>
         )
-      }
-    </span>
+      )
+    }
 
-    <span class="link-card__arrow" aria-hidden="true">
-      <Icon name="arrow" size={18} />
+    <span class="link-card__cta">
+      <span class="link-card__cta-text">
+        <span class="t-ar" lang="ar" dir="rtl">{link.cta.ar}</span>
+        <span class="t-en" lang="en" dir="ltr">{link.cta.en}</span>
+      </span>
+      <span class="link-card__arrow" aria-hidden="true">
+        <Icon name="arrow" size={15} />
+      </span>
     </span>
   </div>
-
-  {
-    link.endorsement && (
-      <div class="link-card__endorsement">
-        <span class="link-card__endorsement-dot" aria-hidden="true"></span>
-        <span>
-          <span class="t-ar" lang="ar" dir="rtl">{link.endorsement.ar}</span>
-          <span class="t-en" lang="en" dir="ltr">{link.endorsement.en}</span>
-        </span>
-      </div>
-    )
-  }
 
   <span class="sr-only">
     <span class="t-ar" lang="ar">{BRAND.a11y.opensNewTab.ar}</span>
