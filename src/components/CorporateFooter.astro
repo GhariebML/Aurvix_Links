@@ -1,0 +1,50 @@
+---
+import { BRAND, FOOTER_LINKS } from '../config/links';
+import ghariebEmblem from '../assets/brand/gharieb-emblem.webp';
+---
+
+<footer class="footer">
+  <div class="footer__brand">
+    <div class="footer__identity-row">
+      <img
+        class="footer__emblem"
+        src={ghariebEmblem.src}
+        width={ghariebEmblem.width}
+        height={ghariebEmblem.height}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+      />
+      <p class="footer__corp">
+        <span lang="en" dir="ltr">{BRAND.companyName}</span>
+        <span class="footer__sep" aria-hidden="true">·</span>
+        <span lang="ar" dir="rtl">{BRAND.arabicName}</span>
+      </p>
+    </div>
+    <p class="footer__tagline">
+      <span class="t-ar" lang="ar" dir="rtl">{BRAND.tagline.ar}</span>
+      <span class="t-en" lang="en" dir="ltr">{BRAND.tagline.en}</span>
+    </p>
+  </div>
+
+  <nav class="footer__nav" aria-label="Footer links">
+    <ul class="footer__links">
+      {
+        FOOTER_LINKS.map((item) => (
+          <li>
+            <a class="footer__link" href={item.url} target="_blank" rel="noopener noreferrer">
+              <span class="t-ar" lang="ar" dir="rtl">{item.label.ar}</span>
+              <span class="t-en" lang="en" dir="ltr">{item.label.en}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <p class="footer__rights">
+    <span class="t-ar" lang="ar" dir="rtl">{BRAND.sections.footerRights.ar}</span>
+    <span class="t-en" lang="en" dir="ltr">{BRAND.sections.footerRights.en}</span>
+  </p>
+</footer>

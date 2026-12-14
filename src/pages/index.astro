@@ -1,125 +1,71 @@
 ---
-import '@fontsource-variable/sora/wght.css';
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/cairo/wght.css';
 import '../styles/global.css';
-import fontUrl from '@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url';
-import Icon from '../components/Icon.astro';
-import LinkRow from '../components/LinkRow.astro';
-import { BRAND, LEADERSHIP, LINKS } from '../config/links';
-import emblem from '../assets/brand/aurvix-emblem.webp';
-import wordmark from '../assets/brand/aurvix-wordmark.webp';
+import interFontUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import cairoFontUrl from '@fontsource-variable/cairo/files/cairo-arabic-wght-normal.woff2?url';
+import BrandHero from '../components/BrandHero.astro';
+import PrimaryLinksGrid from '../components/PrimaryLinksGrid.astro';
+import CapabilitySection from '../components/CapabilitySection.astro';
+import LeadershipSection from '../components/LeadershipSection.astro';
+import CorporateFooter from '../components/CorporateFooter.astro';
+import { BRAND } from '../config/links';
 
-const pending = LINKS.filter((link) => !link.url).map((link) => link.label);
-if (pending.length > 0) {
-  console.warn(`[AURVIX Links] Showing as "Coming soon", no URL set: ${pending.join(', ')}`);
-}
-
-const title = `${BRAND.name} | ${BRAND.statement}`;
 const canonical = new URL('/', Astro.site).href;
 const ogImage = new URL('/og-image.png', Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0a0b0d" />
+    <meta name="theme-color" content="#081B3D" />
     <meta name="color-scheme" content="dark" />
-    <title>{title}</title>
-    <meta name="description" content={BRAND.intro} />
+    <title>{BRAND.meta.title}</title>
+    <meta name="description" content={BRAND.meta.description} />
     <link rel="canonical" href={canonical} />
-    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={cairoFontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={interFontUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={BRAND.name} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={BRAND.intro} />
+    <meta property="og:site_name" content={BRAND.companyName} />
+    <meta property="og:title" content={BRAND.meta.title} />
+    <meta property="og:description" content={BRAND.meta.description} />
+    <meta property="og:locale" content="ar_EG" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${BRAND.name} logo`} />
+    <meta property="og:image:alt" content="Gharieb | GHARIEB TECHNOLOGIES" />
+
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={BRAND.meta.title} />
+    <meta name="twitter:description" content={BRAND.meta.description} />
+    <meta name="twitter:image" content={ogImage} />
   </head>
   <body>
+    <input class="lang-radio sr-only" type="radio" name="site-lang" id="lang-ar" checked />
+    <input class="lang-radio sr-only" type="radio" name="site-lang" id="lang-en" />
+
     <div class="backdrop" aria-hidden="true">
-      <div class="glow"></div>
-      <svg class="beam" viewBox="0 0 1000 460" width="1000" height="460" fill="none" focusable="false">
-        <defs>
-          <linearGradient id="beam-fade" gradientUnits="userSpaceOnUse" x1="0" y1="48" x2="0" y2="440">
-            <stop offset="0" stop-color="#2f8fff" stop-opacity=".45"></stop>
-            <stop offset="1" stop-color="#2f8fff" stop-opacity="0"></stop>
-          </linearGradient>
-        </defs>
-        <path d="M500 48 106 440M500 48l394 392" stroke="url(#beam-fade)"></path>
-      </svg>
+      <div class="backdrop__glow"></div>
+      <div class="backdrop__grid"></div>
     </div>
 
     <div class="page">
       <main>
-        <header class="hero">
-          <img class="hero__emblem rise" src={emblem.src} width={emblem.width} height={emblem.height} alt="" />
-          <h1 class="hero__wordmark rise">
-            <img src={wordmark.src} width={wordmark.width} height={wordmark.height} alt={BRAND.name} />
-          </h1>
-          <p class="hero__descriptor rise">{BRAND.descriptor}</p>
-          <p class="hero__statement rise">{BRAND.statement}</p>
-          <p class="hero__intro rise">{BRAND.intro}</p>
-        </header>
-
-        <nav aria-label={`${BRAND.name} links`}>
-          <ul class="links">
-            {
-              LINKS.map((link, index) => (
-                <li class="rise" style={`--i:${index + 3}`}>
-                  <LinkRow link={link} />
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-
-        <section class="leader rise" style={`--i:${LINKS.length + 3}`} aria-labelledby="leadership-heading">
-          <h2 id="leadership-heading" class="leader__heading">{LEADERSHIP.heading}</h2>
-          <div class="leader__cards">
-            {
-              LEADERSHIP.people.map((person) => (
-                <div class="leader__card">
-                  <div class="leader__person">
-                    {person.photo ? (
-                      <img class="leader__photo" src={person.photo.src} width={person.photo.width} height={person.photo.height} alt="" />
-                    ) : (
-                      <span class="leader__photo leader__photo--initials" aria-hidden="true">
-                        {person.initials}
-                      </span>
-                    )}
-                    <div class="row__text">
-                      <p class="row__label">{person.name}</p>
-                      <p class="row__description">{person.role}</p>
-                    </div>
-                  </div>
-                  <ul class="leader__links">
-                    {person.links.map((link) => (
-                      <li>
-                        <a class="leader__link" href={link.url} target="_blank" rel="noopener noreferrer">
-                          <Icon name={link.icon} />
-                          <span class="sr-only">{person.name}:</span>
-                          <span>{link.label}</span>
-                          <span class="sr-only">(opens in a new tab)</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))
-            }
-          </div>
-        </section>
+        <BrandHero />
+        <PrimaryLinksGrid />
+        <CapabilitySection />
+        <LeadershipSection />
       </main>
 
-      <footer class="footer">{BRAND.footer}</footer>
+      <CorporateFooter />
     </div>
   </body>
 </html>

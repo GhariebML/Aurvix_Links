@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+import { BRAND, LEADERSHIP } from '../config/links';
+---
+
+<section class="leadership" aria-labelledby="leadership-heading">
+  <div class="section-header">
+    <h2 id="leadership-heading" class="section-heading">
+      <span class="t-ar" lang="ar" dir="rtl">{BRAND.sections.leadershipHeading.ar}</span>
+      <span class="t-en" lang="en" dir="ltr">{BRAND.sections.leadershipHeading.en}</span>
+    </h2>
+    <div class="section-rule" aria-hidden="true"></div>
+  </div>
+
+  <div class="leadership__grid">
+    {
+      LEADERSHIP.map((person) => (
+        <article class="leader-card">
+          <div class="leader-card__head">
+            <div class="leader-card__avatar-wrap">
+              <img
+                class="leader-card__avatar"
+                src={person.photo.src}
+                width={person.photo.width}
+                height={person.photo.height}
+                alt={`${person.name.en} — ${person.role.en}`}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+
+            <div class="leader-card__info">
+              <div class="leader-card__name-row">
+                <h3 class="leader-card__name">
+                  <span class="t-ar" lang="ar" dir="rtl">{person.name.ar}</span>
+                  <span class="t-en" lang="en" dir="ltr">{person.name.en}</span>
+                </h3>
+                <span class="leader-card__badge" lang="en" dir="ltr">
+                  {person.badge}
+                </span>
+              </div>
+              <p class="leader-card__role">
+                <span class="t-ar" lang="ar" dir="rtl">{person.role.ar}</span>
+                <span class="t-en" lang="en" dir="ltr">{person.role.en}</span>
+              </p>
+            </div>
+          </div>
+
+          <ul class="leader-card__actions">
+            {person.links.map((link) => (
+              <li class="leader-card__action-item">
+                <a class="leader-card__action" href={link.url} target="_blank" rel="noopener noreferrer">
+                  <Icon name={link.icon} size={16} />
+                  <span>
+                    <span class="t-ar" lang="ar" dir="rtl">{link.label.ar}</span>
+                    <span class="t-en" lang="en" dir="ltr">{link.label.en}</span>
+                  </span>
+                  <span class="sr-only">
+                    <span class="t-ar" lang="ar">
+                      {person.name.ar} — {BRAND.a11y.opensNewTab.ar}
+                    </span>
+                    <span class="t-en" lang="en">
+                      {person.name.en} — {BRAND.a11y.opensNewTab.en}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+</section>

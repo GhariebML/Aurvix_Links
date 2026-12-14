@@ -1,32 +1,27 @@
-// Generates every brand asset the page uses from the official logo file.
+// Generates optimized official brand assets for GHARIEB TECHNOLOGIES from the supplied logo files.
 //
 //   npm run brand
 //
-// To replace the logo: overwrite the file named in SOURCE and re-run. If the new
-// artwork has a different layout, update the EMBLEM, WORDMARK and X_START values.
-//
-// The official logo sits on white and its wordmark is navy, which cannot be read on
-// the page's black background. So this script removes the white and turns the wordmark
-// letters white. The shapes come from the logo itself; nothing is redrawn.
+// Preserves exact logo proportions, shapes, and colors — nothing is redrawn or fabricated.
 
 import { mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
 
-const SOURCE = 'AURVIX AI Solutions Logo.png';
+const LIGHT_LOGO = 'GHARIEB TECHNOLOGIES Logo Light.jpg';
+const DARK_LOGO = 'GHARIEB TECHNOLOGIES Logo Dark.jpg';
+const DARK_BADGE = 'GHARIEB TECHNOLOGIES Badge Dark.jpg';
+
 const SRC_OUT = 'src/assets/brand';
 const PUBLIC_OUT = 'public';
-const MATTE = '#0a0b0d';
+const NAVY_DEEP = '#081B3D';
+const CYAN = '#38BDF8';
 
-// Pixel regions in the 1254x1254 source.
-const EMBLEM = { left: 190, top: 190, width: 890, height: 625 };
-const WORDMARK = { left: 30, top: 825, width: 1175, height: 180 };
-const X_START = 970; // Source x where the blue "X" starts; letters before it become white.
+await mkdir(SRC_OUT, { recursive: true });
+await mkdir(PUBLIC_OUT, { recursive: true });
 
-const BG_THRESHOLD = 245; // A pixel this close to white may be background.
-const MIN_BG_AREA = 150; // Smaller white patches are highlights inside the artwork.
-const EDGE_BAND = 5; // Only pixels this near the background may turn translucent.
-
-const { data, info } = await sharp(SOURCE).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+// 1. Extract the exact 3D "G" emblem from the clean white-background official logo (1024x682).
+//    Top half contains only the "G" mark; flood-fill removes only the outer white background.
+const { data, info } = await sharp(LIGHT_LOGO).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 const { width: W, height: H } = info;
 const px = (x, y) => (y * W + x) * 4;
 const minChannel = (x, y) => {
@@ -34,7 +29,10 @@ const minChannel = (x, y) => {
   return Math.min(data[i], data[i + 1], data[i + 2]);
 };
 
-/** Marks real background: near-white regions large enough not to be a highlight. */
+const BG_THRESHOLD = 238;
+const MIN_BG_AREA = 200;
+const EDGE_BAND = 4;
+
 function findBackground() {
   const seen = new Uint8Array(W * H);
   const background = new Uint8Array(W * H);
@@ -48,7 +46,12 @@ function findBackground() {
       region.push(p);
       const x = p % W;
       const y = Math.floor(p / W);
-      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+      for (const [nx, ny] of [
+        [x + 1, y],
+        [x - 1, y],
+        [x, y + 1],
+        [x, y - 1],
+      ]) {
         if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
         const n = ny * W + nx;
         if (!seen[n] && minChannel(nx, ny) >= BG_THRESHOLD) {
@@ -62,7 +65,6 @@ function findBackground() {
   return background;
 }
 
-/** Grows the background mask so anti-aliased edge pixels are included. */
 function dilate(mask, radius) {
   let current = mask;
   for (let r = 0; r < radius; r++) {
@@ -83,76 +85,94 @@ function dilate(mask, radius) {
 
 const edgeBand = dilate(findBackground(), EDGE_BAND);
 
-/** Removes white: returns the colour and alpha that give the same pixel over white. */
 function unmixWhite(x, y) {
   const i = px(x, y);
   if (!edgeBand[y * W + x]) return [data[i], data[i + 1], data[i + 2], 255];
   const alpha = 1 - minChannel(x, y) / 255;
-  if (alpha <= 0) return [0, 0, 0, 0];
+  if (alpha <= 0.02) return [0, 0, 0, 0];
   const channel = (c) => Math.max(0, Math.min(255, Math.round((c - (1 - alpha) * 255) / alpha)));
   return [channel(data[i]), channel(data[i + 1]), channel(data[i + 2]), Math.round(alpha * 255)];
 }
 
-function extract(region, pixelAt) {
-  const out = Buffer.alloc(region.width * region.height * 4);
-  for (let y = 0; y < region.height; y++) {
-    for (let x = 0; x < region.width; x++) {
-      out.set(pixelAt(region.left + x, region.top + y), (y * region.width + x) * 4);
-    }
+// Region containing the 3D "G" mark above the wordmark in the 1024x682 light logo
+const EMBLEM_REGION = { left: 260, top: 40, width: 504, height: 355 };
+const emblemOut = Buffer.alloc(EMBLEM_REGION.width * EMBLEM_REGION.height * 4);
+for (let y = 0; y < EMBLEM_REGION.height; y++) {
+  for (let x = 0; x < EMBLEM_REGION.width; x++) {
+    emblemOut.set(
+      unmixWhite(EMBLEM_REGION.left + x, EMBLEM_REGION.top + y),
+      (y * EMBLEM_REGION.width + x) * 4,
+    );
   }
-  return sharp(out, { raw: { width: region.width, height: region.height, channels: 4 } }).png().toBuffer();
 }
 
-/** The letters become solid white; navy maps to full opacity, white to none. */
-function wordmarkPixel(x, y) {
-  if (x >= X_START) return unmixWhite(x, y);
-  const NAVY_MIN = 70;
-  const alpha = Math.max(0, Math.min(1, (255 - minChannel(x, y)) / (255 - NAVY_MIN)));
-  return [255, 255, 255, Math.round(alpha * 255)];
-}
+const emblemPng = await sharp(emblemOut, {
+  raw: { width: EMBLEM_REGION.width, height: EMBLEM_REGION.height, channels: 4 },
+})
+  .trim({ threshold: 10 })
+  .png()
+  .toBuffer();
 
-const trim = (buffer) => sharp(buffer).trim({ threshold: 8 }).png().toBuffer();
-const emblem = await trim(await extract(EMBLEM, unmixWhite));
-const wordmark = await trim(await extract(WORDMARK, wordmarkPixel));
+// Save transparent 3D G emblem for footer / compact marks
+await sharp(emblemPng)
+  .resize({ width: 320 })
+  .webp({ quality: 90, alphaQuality: 95 })
+  .toFile(`${SRC_OUT}/gharieb-emblem.webp`);
 
-await mkdir(SRC_OUT, { recursive: true });
-await mkdir(PUBLIC_OUT, { recursive: true });
+// 2. Optimize the official Dark Hero Lockup (exact center lockup from Dark Logo, no corner waves)
+await sharp(DARK_LOGO)
+  .extract({ left: 212, top: 82, width: 600, height: 495 })
+  .resize({ width: 720 })
+  .webp({ quality: 92 })
+  .toFile(`${SRC_OUT}/gharieb-lockup-dark.webp`);
 
-// Page images, sized for 3x phone screens.
-await sharp(emblem).resize({ width: 312 }).webp({ quality: 84, alphaQuality: 92 }).toFile(`${SRC_OUT}/aurvix-emblem.webp`);
-await sharp(wordmark).resize({ width: 504 }).webp({ quality: 88, alphaQuality: 92 }).toFile(`${SRC_OUT}/aurvix-wordmark.webp`);
+// 3. Optimize the official circular Dark Badge for crisp hero/app icon presentation
+await sharp(DARK_BADGE)
+  .resize({ width: 512, height: 512 })
+  .webp({ quality: 92 })
+  .toFile(`${SRC_OUT}/gharieb-badge-dark.webp`);
 
-/** The emblem centred on a dark tile. */
-async function tile(size, emblemWidth, radius) {
-  const shape = Buffer.from(
-    `<svg width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${radius}" fill="${MATTE}"/></svg>`,
+// 4. Favicons using the official 3D G emblem on Deep Navy (#081B3D) rounded tile
+async function buildFavicon(size, radius) {
+  const tile = Buffer.from(
+    `<svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+      <rect width="${size}" height="${size}" rx="${radius}" fill="${NAVY_DEEP}"/>
+    </svg>`,
   );
-  const mark = await sharp(emblem).resize({ width: emblemWidth }).toBuffer();
-  return sharp(shape).composite([{ input: mark }]).png({ compressionLevel: 9 });
+  const pad = Math.round(size * 0.8);
+  const mark = await sharp(emblemPng).resize({ width: pad, height: pad, fit: 'inside' }).toBuffer();
+  return sharp(tile).composite([{ input: mark, gravity: 'center' }]).png({ compressionLevel: 9 });
 }
 
-await (await tile(48, 40, 10)).toFile(`${PUBLIC_OUT}/favicon-48.png`);
-await (await tile(32, 27, 7)).toFile(`${PUBLIC_OUT}/favicon-32.png`);
-await (await tile(180, 132, 0)).toFile(`${PUBLIC_OUT}/apple-touch-icon.png`);
+await (await buildFavicon(32, 7)).toFile(`${PUBLIC_OUT}/favicon-32.png`);
+await (await buildFavicon(48, 10)).toFile(`${PUBLIC_OUT}/favicon-48.png`);
 
-// Preview image shown when the link is shared, for example on WhatsApp or LinkedIn.
-const background = Buffer.from(`<svg width="1200" height="630">
-  <defs><radialGradient id="g" cx="50%" cy="26%" r="60%">
-    <stop offset="0%" stop-color="#1668ff" stop-opacity=".22"/>
-    <stop offset="100%" stop-color="#1668ff" stop-opacity="0"/>
-  </radialGradient></defs>
-  <rect width="1200" height="630" fill="${MATTE}"/>
-  <rect width="1200" height="630" fill="url(#g)"/>
-</svg>`);
-const ogEmblem = await sharp(emblem).resize({ width: 400 }).toBuffer();
-const ogWordmark = await sharp(wordmark).resize({ width: 500 }).toBuffer();
-const ogEmblemHeight = (await sharp(ogEmblem).metadata()).height;
-await sharp(background)
-  .composite([
-    { input: ogEmblem, left: 400, top: 112 },
-    { input: ogWordmark, left: 350, top: 112 + ogEmblemHeight + 46 },
-  ])
+// Apple Touch Icon using official square Dark Badge
+await sharp(DARK_BADGE).resize(180, 180).png({ compressionLevel: 9 }).toFile(`${PUBLIC_OUT}/apple-touch-icon.png`);
+
+// 5. Open Graph Social Preview (1200x630) using the official Dark Corporate Logo banner
+const darkHeroOg = await sharp(DARK_LOGO)
+  .resize(1200, 630, { fit: 'cover', position: 'centre' })
+  .toBuffer();
+
+const ogOverlay = Buffer.from(
+  `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#06142E" stop-opacity="0"/>
+        <stop offset="84%" stop-color="#06142E" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#06142E" stop-opacity="0.88"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="630" fill="url(#fade)"/>
+    <text x="600" y="592" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif"
+      font-weight="600" font-size="20" fill="${CYAN}" letter-spacing="4">ENGINEERING INTELLIGENT DIGITAL SYSTEMS.</text>
+  </svg>`,
+);
+
+await sharp(darkHeroOg)
+  .composite([{ input: ogOverlay }])
   .png({ compressionLevel: 9 })
   .toFile(`${PUBLIC_OUT}/og-image.png`);
 
-console.log('Brand assets written to', SRC_OUT, 'and', PUBLIC_OUT);
+console.log('Official GHARIEB TECHNOLOGIES brand assets generated successfully.');

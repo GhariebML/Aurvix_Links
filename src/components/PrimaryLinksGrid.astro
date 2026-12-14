@@ -1,0 +1,21 @@
+---
+import PrimaryLinkCard from './PrimaryLinkCard.astro';
+import { BRAND, LINKS } from '../config/links';
+---
+
+<section class="links-section" aria-labelledby="primary-links-heading">
+  <h2 id="primary-links-heading" class="sr-only">
+    <span class="t-ar" lang="ar">{BRAND.sections.linksLabel.ar}</span>
+    <span class="t-en" lang="en">{BRAND.sections.linksLabel.en}</span>
+  </h2>
+
+  <ul class="links-grid">
+    {
+      LINKS.map((link) => (
+        <li class:list={['links-grid__item', { 'links-grid__item--flagship': link.variant === 'flagship' }]}>
+          <PrimaryLinkCard link={link} />
+        </li>
+      ))
+    }
+  </ul>
+</section>

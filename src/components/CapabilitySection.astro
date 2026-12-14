@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro';
+import { BRAND, CAPABILITIES } from '../config/links';
+---
+
+<section class="capabilities" aria-labelledby="capabilities-heading">
+  <div class="section-header">
+    <h2 id="capabilities-heading" class="section-heading">
+      <span class="t-ar" lang="ar" dir="rtl">{BRAND.sections.capabilitiesHeading.ar}</span>
+      <span class="t-en" lang="en" dir="ltr">{BRAND.sections.capabilitiesHeading.en}</span>
+    </h2>
+    <div class="section-rule" aria-hidden="true"></div>
+  </div>
+
+  <ul class="capabilities__grid">
+    {
+      CAPABILITIES.map((item) => (
+        <li class="capability-card">
+          <span class="capability-card__icon" aria-hidden="true">
+            <Icon name={item.icon} size={18} />
+          </span>
+          <h3 class="capability-card__title">
+            <span class="t-ar" lang="ar" dir="rtl">{item.title.ar}</span>
+            <span class="t-en" lang="en" dir="ltr">{item.title.en}</span>
+          </h3>
+          <p class="capability-card__desc">
+            <span class="t-ar" lang="ar" dir="rtl">{item.description.ar}</span>
+            <span class="t-en" lang="en" dir="ltr">{item.description.en}</span>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

@@ -1,9 +1,9 @@
 {
-  "name": "aurvix-links",
-  "version": "1.0.0",
+  "name": "gharieb-links",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "AURVIX Links: the digital business card page behind the QR code on AURVIX business cards.",
+  "description": "Gharieb | GHARIEB TECHNOLOGIES — Official digital identity and smart link hub behind company QR codes.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/GhariebML/Aurvix_Links.git"
@@ -19,7 +19,8 @@
     "brand": "node scripts/generate-brand-assets.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/sora": "^5.3.0",
+    "@fontsource-variable/cairo": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
     "astro": "^7.4.5"
   },
   "devDependencies": {

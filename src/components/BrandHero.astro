@@ -1,0 +1,62 @@
+---
+import { BRAND } from '../config/links';
+import ghariebEmblem from '../assets/brand/gharieb-emblem.webp';
+import ghariebLockupDark from '../assets/brand/gharieb-lockup-dark.webp';
+---
+
+<header class="hero">
+  <div class="hero__topbar">
+    <div class="hero__brand-pill">
+      <img
+        class="hero__pill-emblem"
+        src={ghariebEmblem.src}
+        width={ghariebEmblem.width}
+        height={ghariebEmblem.height}
+        alt=""
+        aria-hidden="true"
+      />
+      <span class="t-ar" lang="ar" dir="rtl">{BRAND.arabicName}</span>
+      <span class="t-en" lang="en" dir="ltr">{BRAND.companyName}</span>
+    </div>
+
+    <div class="lang-switch" role="radiogroup" aria-label={BRAND.a11y.langGroup}>
+      <label class="lang-switch__btn lang-switch__btn--ar" for="lang-ar" lang="ar">
+        العربية
+      </label>
+      <label class="lang-switch__btn lang-switch__btn--en" for="lang-en" lang="en">
+        EN
+      </label>
+    </div>
+  </div>
+
+  <div class="hero__identity">
+    <div class="hero__logo-stage">
+      <img
+        class="hero__logo-lockup"
+        src={ghariebLockupDark.src}
+        width={ghariebLockupDark.width}
+        height={ghariebLockupDark.height}
+        alt="Gharieb — GHARIEB TECHNOLOGIES (غريب للتقنيات)"
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+
+    <h1 class="sr-only">
+      {BRAND.primaryName} — {BRAND.companyName} ({BRAND.arabicName})
+    </h1>
+
+    <div class="hero__tagline-pill">
+      <span class="hero__tagline-dot" aria-hidden="true"></span>
+      <p class="hero__tagline">
+        <span class="t-ar" lang="ar" dir="rtl">{BRAND.tagline.ar}</span>
+        <span class="t-en" lang="en" dir="ltr">{BRAND.tagline.en}</span>
+      </p>
+    </div>
+
+    <p class="hero__intro">
+      <span class="t-ar" lang="ar" dir="rtl">{BRAND.intro.ar}</span>
+      <span class="t-en" lang="en" dir="ltr">{BRAND.intro.en}</span>
+    </p>
+  </div>
+</header>
